@@ -89,7 +89,6 @@ AGENDA_2027/
 │   ├── icon-192.png
 │   └── icon-512.png
 ├── img/
-│   ├── logo-imss-blanco.png  Logotipo IMSS para el hero
 │   └── logo-cc-blanco.png    Logotipo Coordinación de Competitividad para el hero
 └── js/
     ├── config.js           Constantes, catálogo de Configuracion (categorías/colores), patrones, festivos y estado inicial
