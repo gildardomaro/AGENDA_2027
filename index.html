@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Agenda 2027 · Asesorías y Minutas</title>
+  <meta name="description" content="Agenda y seguimiento de asesorías 2027 para las unidades de la OOAD Sinaloa, con control de minutas generadas.">
+  <meta name="theme-color" content="#0e2f25">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Agenda 2027">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <div class="page" id="app">
+    <!-- ===================== HERO ===================== -->
+    <header class="hero" id="inicio">
+      <div class="hero-top">
+        <div class="brand-row">
+          <div class="num-badge" aria-hidden="true">27</div>
+          <div class="brand-text">
+            <p class="kicker">IMSS · OOAD Sinaloa · Coordinación de Competitividad</p>
+            <h1>Agenda 2027<br><span class="gold">Asesorías y Minutas</span></h1>
+            <p class="subtitle">Programación anual 2027 de las unidades a cargo según la distribución de unidades (<code>PROG2027.xlsx</code>, hoja <code>Configuracion</code>): UMF 37 semanal martes y jueves; HGZ 49 y HGP 2 quincenales miércoles; UMFH 6 y UMFH 15 mensuales. Seguimiento local y vínculo de solo lectura con las minutas de Firestore.</p>
+          </div>
+        </div>
+        <div class="hero-side">
+          <button type="button" class="cloud-badge" id="cloudBadge" title="Sincronizar minutas desde Firestore">
+            <span class="dot idle" id="cloudDot"></span>
+            <span id="cloudText">Minutas: por sincronizar</span>
+          </button>
+          <button type="button" class="btn btn-gold btn-sm" id="openSettings" aria-label="Abrir ajustes">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+            Ajustes
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-next" id="heroNext">
+        <div class="hn-badge" id="nextBadge">—</div>
+        <div class="hn-body">
+          <span class="hn-eyebrow" id="nextEyebrow">Próxima asesoría por atender</span>
+          <strong id="nextTitle">Calculando…</strong>
+          <span id="nextMeta"></span>
+        </div>
+        <button type="button" class="hn-go" id="nextGo" disabled>Ver detalle</button>
+      </div>
+
+      <div class="hero-chips" aria-label="Resumen de la programación">
+        <span class="hchip" id="chipEventos">—</span>
+        <span class="hchip" id="chipAsesorias">—</span>
+        <span class="hchip hchip-gold" id="chipCicasep">—</span>
+        <span class="hchip" id="chipMinutas">—</span>
+      </div>
+    </header>
+
+    <!-- ===================== KPIs ===================== -->
+    <section class="kpi-band" id="kpiBand" aria-label="Indicadores de seguimiento">
+      <div class="kpi">
+        <span class="kpi-val" id="kpiTotal">0</span>
+        <span class="kpi-label">Eventos programados</span>
+        <span class="kpi-sub" id="kpiTotalSub">—</span>
+        <span class="kpi-bar"><i id="kpiTotalBar"></i></span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-val" id="kpiPend">0</span>
+        <span class="kpi-label">Por atender</span>
+        <span class="kpi-sub" id="kpiPendSub">—</span>
+        <span class="kpi-bar"><i id="kpiPendBar"></i></span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-val" id="kpiReal">0</span>
+        <span class="kpi-label">Realizadas</span>
+        <span class="kpi-sub" id="kpiRealSub">—</span>
+        <span class="kpi-bar"><i id="kpiRealBar"></i></span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-val" id="kpiMin">0</span>
+        <span class="kpi-label">Con minuta</span>
+        <span class="kpi-sub" id="kpiMinSub">—</span>
+        <span class="kpi-bar"><i id="kpiMinBar"></i></span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-val" id="kpiCicasep">0</span>
+        <span class="kpi-label">CICASEP</span>
+        <span class="kpi-sub" id="kpiCicasepSub">—</span>
+        <span class="kpi-bar"><i id="kpiCicasepBar"></i></span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-val" id="kpiSinMin">0</span>
+        <span class="kpi-label">Sin minuta</span>
+        <span class="kpi-sub" id="kpiSinMinSub">—</span>
+        <span class="kpi-bar"><i id="kpiSinMinBar"></i></span>
+      </div>
+    </section>
+
+    <!-- ===================== DOCK / TABS ===================== -->
+    <nav class="tabs-dock" aria-label="Vistas de la agenda">
+      <div class="tabs-strip" role="tablist" aria-label="Secciones">
+        <button type="button" class="tab-btn" role="tab" id="tab-calendario" data-view="calendario" aria-controls="view-calendario" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+          Calendario <span class="tab-num" id="tabNumCal">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-seguimiento" data-view="seguimiento" aria-controls="view-seguimiento" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+          Seguimiento <span class="tab-num" id="tabNumSeg">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-unidades" data-view="unidades" aria-controls="view-unidades" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/></svg>
+          Unidades <span class="tab-num" id="tabNumUni">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-minutas" data-view="minutas" aria-controls="view-minutas" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+          Minutas <span class="tab-num" id="tabNumMin">0</span>
+        </button>
+      </div>
+      <div class="dock-tools">
+        <button type="button" class="dock-btn" id="dockSync" title="Sincronizar minutas desde Firestore" aria-label="Sincronizar minutas desde Firestore">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.7L3 8"/><path d="M3 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.7L21 16"/><path d="M21 20v-4h-4"/></svg>
+        </button>
+        <button type="button" class="dock-btn" id="dockAdd" title="Agregar asesoría o evento" aria-label="Agregar asesoría o evento">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <main id="main">
+      <!-- ===================== VISTA CALENDARIO ===================== -->
+      <section class="view active" id="view-calendario" role="tabpanel" aria-labelledby="tab-calendario">
+        <div class="section-head">
+          <div>
+            <h2>Calendario anual 2027</h2>
+            <p class="section-sub">Toca un día para revisar sus asesorías. Los patrones omiten vacaciones y días inhábiles; CICASEP se conserva porque sus fechas son oficiales.</p>
+          </div>
+        </div>
+
+        <div class="cal-layout">
+          <div class="panel cal-panel">
+            <div class="filters">
+              <label class="filter-field">
+                <span>Unidad</span>
+                <select id="calUnit" aria-label="Filtrar calendario por unidad"></select>
+              </label>
+              <label class="filter-field">
+                <span>Estatus</span>
+                <select id="calStatus" aria-label="Filtrar calendario por estatus"></select>
+              </label>
+            </div>
+            <div class="legend" id="calLegend" aria-label="Simbología"></div>
+            <div class="cal-head">
+              <h2 id="calMonthLabel">Enero 2027</h2>
+              <div class="cal-nav">
+                <button type="button" class="icon-btn" id="calPrev" aria-label="Mes anterior">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="icon-btn" id="calNext" aria-label="Mes siguiente">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="weekdays" aria-hidden="true">
+              <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+            </div>
+            <div class="month-grid" id="calGrid" role="grid" aria-label="Calendario mensual"></div>
+            <p class="cal-foot">
+              <span class="mini-swatch vac"></span> Vacaciones del programa &nbsp;·&nbsp;
+              <span class="mini-swatch fest"></span> Día inhábil &nbsp;·&nbsp;
+              <strong>✓</strong> realizada &nbsp;·&nbsp; <strong>✕</strong> cancelada &nbsp;·&nbsp; <strong>◆</strong> con minuta.
+              Se muestran hasta dos eventos por día; abre el día para ver todos.
+            </p>
+          </div>
+
+          <aside class="panel day-panel" id="dayPanel" aria-live="polite">
+            <button type="button" class="back-cal" id="backCal">← Volver al calendario</button>
+            <div class="day-head">
+              <h3 id="dayTitle">Selecciona un día</h3>
+              <span class="count-pill" id="dayCount" title="Eventos del día">0</span>
+            </div>
+            <div class="day-events" id="dayEvents"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===================== VISTA SEGUIMIENTO ===================== -->
+      <section class="view" id="view-seguimiento" role="tabpanel" aria-labelledby="tab-seguimiento" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Seguimiento de asesorías</h2>
+            <p class="section-sub">Lista cronológica de todos los eventos. Actualiza estatus y minuta con un toque o abre el detalle para reprogramar, vincular folio y agregar notas.</p>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" id="segExport">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+            Exportar CSV
+          </button>
+        </div>
+
+        <div class="panel list-panel">
+          <div class="filters filters-list">
+            <label class="filter-field">
+              <span>Unidad</span>
+              <select id="segUnit" aria-label="Filtrar seguimiento por unidad"></select>
+            </label>
+            <label class="filter-field">
+              <span>Estatus</span>
+              <select id="segStatus" aria-label="Filtrar seguimiento por estatus"></select>
+            </label>
+            <label class="filter-field">
+              <span>Buscar</span>
+              <input type="search" id="segSearch" placeholder="Título, folio, nota…" autocomplete="off">
+            </label>
+          </div>
+          <div class="list-meta">
+            <span id="segMeta">—</span>
+            <span class="quick-legend">Toque rápido: <strong>Realizada</strong> · <strong>Minuta</strong></span>
+          </div>
+          <div class="seg-list" id="segList"></div>
+          <div class="load-more-wrap" id="segMoreWrap" hidden>
+            <button type="button" class="btn btn-soft" id="segMore">Mostrar más</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== VISTA UNIDADES ===================== -->
+      <section class="view" id="view-unidades" role="tabpanel" aria-labelledby="tab-unidades" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Unidades, comités y categorías</h2>
+            <p class="section-sub">Catálogo tomado de la hoja <code>Configuracion</code> de <code>PROG2027.xlsx</code> (nombres y colores de la columna <code>Relleno</code>). La programación base cubre las cinco unidades a cargo: UMF 37, HGZ 49, HGP 2, UMFH 15 y UMFH 6; CICASEP conserva las fechas oficiales de <code>Diario</code>. REUNIONES CC, REUNION DEME. y CAPACITACIÓN CC son categorías sin patrón y se usan para eventos manuales.</p>
+          </div>
+        </div>
+        <div class="units-grid" id="unitsGrid"></div>
+
+        <div class="source-note">
+          <h3>De dónde sale la programación</h3>
+          <ul>
+            <li><strong>Categorías 2027 (hoja <code>Configuracion</code>):</strong> UMF 37, HGZ 49, HGP 2, UMFH 15, REUNIONES CC, REUNION DEME., CICASEP, UMFH 6, FESTIVOS, VACACIONES y CAPACITACIÓN CC. La agenda usa esos nombres y los colores de la columna <code>Relleno</code>; FESTIVOS y VACACIONES se pintan como contexto de calendario.</li>
+            <li><strong>Ya no continúan:</strong> Sub. Los Mochis, Sub. Guasave y CSS Los Mochis (presentes en 2026) no están en <code>Configuracion</code> 2027; se retiraron de la agenda junto con sus patrones.</li>
+            <li><strong>Programación de las unidades a cargo (distribución 2027):</strong> UMF 37 semanal, martes y jueves; HGZ 49 quincenal, 1.° y 3.° miércoles; HGP 2 quincenal, 2.° y 4.° miércoles; UMFH 6 (Ahome) mensual, 1.° lunes; UMFH 15 (Juan José Ríos) mensual, 1.° jueves. Los patrones omiten vacaciones y días inhábiles.</li>
+            <li><strong>CICASEP:</strong> las 12 fechas oficiales de la hoja <code>Diario</code> de <code>PROG2027.xlsx</code> (primer miércoles de cada mes); la del 4 de agosto se conserva aunque caiga en vacaciones y se marca con alerta.</li>
+            <li><strong>REUNIONES CC, REUNION DEME. y CAPACITACIÓN CC:</strong> categorías sin patrón; solo eventos manuales.</li>
+            <li><strong>Vacaciones:</strong> 18–30 de enero y 31 de julio–15 de agosto de 2027. <strong>Días inhábiles:</strong> 1 ene, 1 feb, 15 mar, 25 y 26 mar (Semana Santa), 1 may, 16 sep, 15 nov y 25 dic.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================== VISTA MINUTAS ===================== -->
+      <section class="view" id="view-minutas" role="tabpanel" aria-labelledby="tab-minutas" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Minutas y vínculos</h2>
+            <p class="section-sub">Minutas leídas de Firestore (solo lectura). Al vincular una minuta con su asesoría, la agenda marca automáticamente que hubo minuta y guarda el folio.</p>
+          </div>
+        </div>
+
+        <div class="panel list-panel">
+          <div class="min-dashboard">
+            <div class="min-stat"><strong id="minStatTotal">0</strong><span>En caché</span></div>
+            <div class="min-stat"><strong id="minStatLinked">0</strong><span>Vinculadas</span></div>
+            <div class="min-stat"><strong id="minStatFree">0</strong><span>Sin vincular</span></div>
+            <div class="min-status" id="minSyncInfo"><span class="dot"></span><span>Aún no se han sincronizado las minutas. Pulsa Sincronizar.</span></div>
+          </div>
+          <div class="min-toolbar">
+            <label class="search-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+              <input type="search" id="minSearch" placeholder="Buscar por título, unidad, folio, fecha…" aria-label="Buscar minutas" autocomplete="off">
+            </label>
+            <span class="search-count" id="minCount">—</span>
+            <button type="button" class="btn btn-primary btn-sm" id="minSyncBtn">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.7L3 8"/><path d="M3 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.7L21 16"/><path d="M21 20v-4h-4"/></svg>
+              <span id="minSyncLabel">Sincronizar</span>
+            </button>
+          </div>
+          <div class="notice" id="minNotice">
+            <strong>Solo lectura.</strong> La agenda consulta la colección <code>asistentes_minuta</code> del proyecto <code>competitividad-sinaloa</code>; no escribe en Firestore. Los vínculos, folios y notas se guardan en este dispositivo.
+          </div>
+          <div class="min-list" id="minList"></div>
+          <div class="load-more-wrap" id="minMoreWrap" hidden>
+            <button type="button" class="btn btn-soft" id="minMore">Mostrar más minutas</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Agenda 2027 · Asesorías y Minutas · OOAD Sinaloa</span>
+      <span>Seguimiento local · <code>localStorage</code> · Minutas Firestore solo lectura</span>
+    </footer>
+  </div>
+
+  <button type="button" class="fab" id="fabAdd" aria-label="Agregar asesoría o evento">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    Agregar
+  </button>
+
+  <!-- ===================== MODAL: DETALLE DE EVENTO ===================== -->
+  <div class="overlay" id="eventOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <p class="eyebrow" id="evEyebrow">Asesoría</p>
+          <h2 id="evTitle">Detalle</h2>
+          <p class="sheet-sub" id="evSub"></p>
+        </div>
+        <button type="button" class="sheet-close" id="evClose" aria-label="Cerrar detalle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div id="evAlert" class="alert-banner" hidden></div>
+
+      <div class="sheet-section">
+        <h3>Seguimiento</h3>
+        <div class="seg seg-4" id="evStatusSeg" role="group" aria-label="Estatus de la asesoría">
+          <button type="button" data-estatus="pendiente" aria-pressed="true">Pendiente</button>
+          <button type="button" data-estatus="realizada" aria-pressed="false">Realizada</button>
+          <button type="button" data-estatus="reprogramada" aria-pressed="false">Reprogramada</button>
+          <button type="button" data-estatus="cancelada" aria-pressed="false">Cancelada</button>
+        </div>
+        <p class="hint" id="evStatusHint"></p>
+      </div>
+
+      <div class="sheet-section">
+        <h3>Fecha y hora</h3>
+        <div class="grid-2">
+          <label class="field">
+            <span>Fecha</span>
+            <input type="date" id="evFecha">
+          </label>
+          <label class="field">
+            <span>Hora (opcional)</span>
+            <input type="time" id="evHora">
+          </label>
+        </div>
+        <p class="hint" id="evFechaHint"></p>
+        <button type="button" class="btn btn-ghost btn-sm" id="evResetFecha" hidden>Restablecer fecha original</button>
+      </div>
+
+      <div class="sheet-section">
+        <h3>¿Generó minuta?</h3>
+        <div class="seg seg-3" id="evMinutaSeg" role="group" aria-label="Minuta generada">
+          <button type="button" data-minuta="si" aria-pressed="false">Sí</button>
+          <button type="button" data-minuta="no" aria-pressed="false">No</button>
+          <button type="button" data-minuta="" aria-pressed="false">Sin registrar</button>
+        </div>
+        <div class="minuta-box" id="evMinutaBox" hidden>
+          <div id="evLinked"></div>
+          <div id="evSuggest"></div>
+          <div class="grid-2">
+            <label class="field">
+              <span>Folio</span>
+              <input type="text" id="evFolio" placeholder="Ej. 014" autocomplete="off">
+            </label>
+            <div class="field">
+              <span>App de minutas</span>
+              <a class="btn btn-soft btn-sm" id="evOpenApp" href="#" target="_blank" rel="noopener">Abrir app de minutas ↗</a>
+            </div>
+          </div>
+          <p class="hint" id="evMinutaHint"></p>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <h3>Notas</h3>
+        <textarea id="evNota" rows="3" placeholder="Acuerdos, observaciones, nombre del asesor, etc." maxlength="1200"></textarea>
+        <p class="hint">Se guarda automáticamente en este dispositivo.</p>
+      </div>
+
+      <div class="sheet-actions">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger-soft btn-sm" id="evReset">Restablecer registro</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="evDelete" hidden>Eliminar evento manual</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="evDone">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: AGREGAR EVENTO ===================== -->
+  <div class="overlay" id="addOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <p class="eyebrow">Evento manual</p>
+          <h2 id="addTitle">Agregar asesoría o evento</h2>
+          <p class="sheet-sub">Útil para las categorías sin patrón (REUNIONES CC, REUNION DEME., CAPACITACIÓN CC) o para eventos extraordinarios de cualquier unidad.</p>
+        </div>
+        <button type="button" class="sheet-close" id="addClose" aria-label="Cerrar formulario">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <form id="addForm" novalidate>
+        <div class="sheet-section">
+          <div class="grid-2">
+            <label class="field">
+              <span>Unidad o categoría *</span>
+              <select id="addUnit" required></select>
+            </label>
+            <label class="field">
+              <span>Tipo de evento</span>
+              <select id="addTipo"></select>
+            </label>
+            <label class="field">
+              <span>Fecha *</span>
+              <input type="date" id="addFecha" required>
+            </label>
+            <label class="field">
+              <span>Hora (opcional)</span>
+              <input type="time" id="addHora">
+            </label>
+          </div>
+          <label class="field" style="margin-top:10px;">
+            <span>Título (opcional)</span>
+            <input type="text" id="addTitulo" maxlength="90" placeholder="Si se deja vacío se usa el nombre del evento" autocomplete="off">
+          </label>
+          <p class="hint" id="addHint"></p>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="addCancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="addSave">Agregar a la agenda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: AJUSTES ===================== -->
+  <div class="overlay" id="settingsOverlay" hidden>
+    <div class="sheet sheet-wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <p class="eyebrow">Configuración</p>
+          <h2 id="settingsTitle">Ajustes de la agenda</h2>
+          <p class="sheet-sub">Los cambios de patrones regeneran la programación base. Los registros de seguimiento ya capturados no se borran.</p>
+        </div>
+        <button type="button" class="sheet-close" id="settingsClose" aria-label="Cerrar ajustes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="sheet-section">
+        <h3>Patrones de programación</h3>
+        <div class="pref-list" id="patList"></div>
+      </div>
+
+      <div class="sheet-section">
+        <h3>Reglas del calendario</h3>
+        <div class="pref-list" id="ruleList"></div>
+        <p class="hint" id="prefSummary"></p>
+        <button type="button" class="btn btn-ghost btn-sm" id="resetPrefs">Restablecer patrones propuestos</button>
+      </div>
+
+      <div class="sheet-section">
+        <h3>Enlace a la app de minutas</h3>
+        <form class="url-form" id="minutasUrlForm" novalidate>
+          <input type="url" id="minutasUrlInput" placeholder="https://gildardomaro.github.io/CC/" aria-label="URL de la app de minutas" autocomplete="off">
+          <button type="submit" class="btn btn-soft btn-sm">Guardar enlace</button>
+        </form>
+        <p class="hint">Se usa en los botones “Abrir app de minutas”. Debe iniciar con <code>http://</code> o <code>https://</code>.</p>
+      </div>
+
+      <div class="sheet-section">
+        <h3>Datos del dispositivo</h3>
+        <div class="data-actions">
+          <button type="button" class="btn btn-soft btn-sm" id="exportBtn">Exportar respaldo JSON</button>
+          <button type="button" class="btn btn-soft btn-sm" id="importBtn">Importar respaldo</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="clearTracking">Borrar solo seguimiento</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="resetAll">Restablecer todo</button>
+        </div>
+        <p class="hint">El respaldo incluye preferencias, seguimiento, eventos manuales y la caché de minutas. Nada de esto se envía a un servidor propio.</p>
+      </div>
+
+      <div class="sheet-section">
+        <h3>Información técnica</h3>
+        <div class="info-grid">
+          <div class="info-box"><strong>Firestore</strong>Proyecto <code>competitividad-sinaloa</code> · colección <code>asistentes_minuta</code></div>
+          <div class="info-box"><strong>Permiso</strong>Solo lectura desde la agenda; la escritura de minutas se hace en la app CC.</div>
+          <div class="info-box"><strong>Almacenamiento</strong>Seguimiento local en <code>localStorage</code>; sin sincronización entre dispositivos.</div>
+          <div class="info-box"><strong>Instalación</strong>PWA instalable en tablet y smartphone; funciona sin conexión con la última caché.</div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="settingsDone">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/utils.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/render.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
