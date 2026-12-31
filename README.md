@@ -1,4 +1,4 @@
-# Agenda 2027 · Asesorías y Minutas
+# Agenda de asesorías 2027
 
 Aplicación web estática (PWA) para tablet y smartphone que da seguimiento a las asesorías de 2027 de las unidades de la OOAD Sinaloa y las vincula con las minutas de la app **CC**.
 
@@ -88,6 +88,9 @@ AGENDA_2027/
 ├── icons/
 │   ├── icon-192.png
 │   └── icon-512.png
+├── img/
+│   ├── logo-imss-blanco.png  Logotipo IMSS para el hero
+│   └── logo-cc-blanco.png    Logotipo Coordinación de Competitividad para el hero
 └── js/
     ├── config.js           Constantes, catálogo de Configuracion (categorías/colores), patrones, festivos y estado inicial
     ├── utils.js            Fechas, formato, migración/guardado de estado y toast

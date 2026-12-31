@@ -110,30 +110,21 @@ svg{display:block;}
   position:relative;z-index:1;
   display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;
 }
-.brand-row{display:flex;gap:15px;align-items:flex-start;min-width:0;flex:1 1 460px;}
-.num-badge{
-  flex:none;width:54px;height:54px;border-radius:16px;
-  display:flex;align-items:center;justify-content:center;
-  font-weight:800;font-size:18px;letter-spacing:-.02em;color:#3a2a12;
-  background:linear-gradient(145deg,#f7eedb,#e7d2a9);
-  border:1px solid rgba(255,255,255,.45);
-  box-shadow:0 12px 22px -12px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.6);
-  font-variant-numeric:tabular-nums;
-}
-.brand-text{min-width:0;}
+.brand-row{display:flex;gap:12px 16px;align-items:center;min-width:0;flex:1 1 460px;flex-wrap:wrap;}
+.hero-logos{display:flex;align-items:center;gap:14px;flex:none;}
+.hero-logos img{display:block;height:54px;width:auto;flex:none;}
+.hero-logos .logo-imss{height:60px;}
+.hero-logos .logo-div{width:1px;height:42px;background:rgba(243,230,205,.28);flex:none;}
+.brand-text{min-width:0;flex:1 1 260px;}
 .kicker{
   margin:0 0 7px;font-size:10.5px;font-weight:800;letter-spacing:.10em;
   text-transform:uppercase;color:rgba(243,230,205,.80);
 }
 .hero h1{
-  margin:0 0 8px;
+  margin:0;
   font-size:clamp(27px,4vw,43px);
   line-height:1.04;letter-spacing:-.03em;font-weight:800;
   text-wrap:balance;
-}
-.hero h1 .gold{color:#f3e6cd;}
-.subtitle{
-  max-width:78ch;color:rgba(255,255,255,.78);font-size:clamp(12.5px,1.35vw,14.5px);line-height:1.5;
 }
 .hero-side{
   position:relative;z-index:1;
@@ -733,11 +724,14 @@ button.cal-cell:hover{border-color:rgba(27,77,62,.30);box-shadow:0 5px 14px -10p
   .page{padding:12px 12px 96px;}
   .hero{border-radius:22px;padding:17px 15px 15px;}
   .hero::after{inset:7px;border-radius:16px;}
-  .num-badge{width:46px;height:46px;border-radius:14px;font-size:16px;}
-  .brand-row{gap:11px;flex-basis:100%;}
+  .hero-logos{gap:11px;}
+  .hero-logos img{height:44px;}
+  .hero-logos .logo-imss{height:50px;}
+  .hero-logos .logo-div{height:34px;}
+  .brand-row{gap:10px 12px;flex-basis:100%;}
+  .brand-text{flex-basis:100%;}
   .kicker{font-size:9px;letter-spacing:.07em;}
-  .hero h1{font-size:29px;}
-  .subtitle{font-size:12.2px;}
+  .hero h1{font-size:27px;}
   .hero-side{width:100%;justify-content:stretch;}
   .cloud-badge{flex:1 1 170px;justify-content:center;font-size:11px;padding:8px 11px;}
   .hero-side .btn{flex:none;padding-left:12px;padding-right:12px;font-size:11.5px;}
@@ -815,7 +809,7 @@ button.cal-cell:hover{border-color:rgba(27,77,62,.30);box-shadow:0 5px 14px -10p
   body{background:#fff;}
   .page{max-width:none;padding:0;}
   .hero{box-shadow:none;color:#000;background:#fff;border:1px solid #999;}
-  .hero h1,.hero .gold,.subtitle,.kicker,.hn-body strong,.hn-body span,.hn-eyebrow,.hchip{color:#000 !important;background:#fff !important;border-color:#999 !important;}
+  .hero h1,.kicker,.hn-body strong,.hn-body span,.hn-eyebrow,.hchip{color:#000 !important;background:#fff !important;border-color:#999 !important;}
   .panel,.kpi,.ev-card{box-shadow:none;break-inside:avoid;}
   .view{display:block !important;}
 }

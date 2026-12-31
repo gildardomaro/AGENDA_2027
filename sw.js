@@ -1,7 +1,7 @@
-/* Agenda 2027 · Service Worker
+/* Agenda de asesorías 2027 · Service Worker
    Cachea el shell de la app para uso sin conexión.
    Las peticiones a Firestore (otro origen) nunca se cachean aquí. */
-const VERSION = 'agenda-2027-v4';
+const VERSION = 'agenda-2027-v5';
 const SHELL = [
   './',
   './index.html',
@@ -13,7 +13,9 @@ const SHELL = [
   './js/render.js',
   './js/app.js',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './img/logo-imss-blanco.png',
+  './img/logo-cc-blanco.png'
 ];
 const DEV = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
